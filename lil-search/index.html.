@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lil' Search</title>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 40px 16px;
+      background: radial-gradient(ellipse at top, #293018, #10120e 60%);
+      color: #f1f3e8;
+      font-family: 'Oswald', sans-serif;
+    }
+
+    main {
+      width: min(680px, 100%);
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 20px 0;
+      color: #d5e68a;
+      font-size: clamp(3rem, 10vw, 5rem);
+    }
+
+    #home-image {
+      display: block;
+      width: min(260px, 80%);
+      height: auto;
+      margin: 0 auto;
+      border: 2px solid #afc034;
+      border-radius: 16px;
+    }
+
+    form {
+      display: flex;
+      gap: 8px;
+      margin: 28px 0 20px;
+      padding: 7px;
+      border: 1px solid #ffffff25;
+      border-radius: 15px;
+      background: #ffffff10;
+    }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 13px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: white;
+      font: inherit;
+      font-size: 17px;
+    }
+
+    input::placeholder { color: #b6b9a9; }
+
+    button {
+      padding: 10px 20px;
+      border: 0;
+      border-radius: 10px;
+      background: #afc034;
+      color: #121212;
+      cursor: pointer;
+      font: inherit;
+      font-size: 17px;
+    }
+
+    button:hover { background: #c4d44b; }
+
+    #status {
+      min-height: 24px;
+      color: #d5e68a;
+    }
+
+    #results {
+      display: grid;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .result {
+      padding: 16px;
+      border: 1px solid #ffffff20;
+      border-radius: 13px;
+      background: #ffffff0c;
+    }
+
+    .result a {
+      color: #d5e68a;
+      font-size: 20px;
+      text-decoration: none;
+    }
+
+    .result a:hover { text-decoration: underline; }
+
+    .result p {
+      margin-bottom: 0;
+      color: #d0d2c8;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <!-- Optional: put your image in this folder and name it Lil-Fun-8-26-2026.png -->
+    <img
+      src="/Lil-Fun-8-26-2026.png"
+      alt="Lil' Search"
+      id="home-image"
+      onerror="this.style.display='none'"
+    >
+
+    <h1>Lil' Search</h1>
+
+    <form id="searchForm">
+      <input id="query" type="search" placeholder="What are you looking for?" required>
+      <button type="submit">Search</button>
+    </form>
+
+    <p id="status" aria-live="polite"></p>
+    <section id="results"></section>
+  </main>
+
+  <script>
+    const form = document.getElementById('searchForm');
+    const input = document.getElementById('query');
+    const status = document.getElementById('status');
+    const resultsBox = document.getElementById('results');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const query = input.value.trim();
+      if (!query) return;
+
+      status.textContent = 'Searching…';
+      resultsBox.replaceChildren();
+
+      try {
+        const response = await fetch(`/search?query=${encodeURIComponent(query)}`);
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.error || 'Search failed.');
+
+        if (!data.results.length) {
+          status.textContent = 'No results found. Try another search.';
+          return;
+        }
+
+        status.textContent = 'Search results:';
+
+        for (const result of data.results) {
+          const card = document.createElement('article');
+          card.className = 'result';
+
+          const link = document.createElement('a');
+          link.href = result.url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = result.title;
+
+          const description = document.createElement('p');
+          description.textContent = result.snippet;
+
+          card.append(link, description);
+          resultsBox.append(card);
+        }
+      } catch (error) {
+        status.textContent = error.message || 'Something went wrong.';
+      }
+    });
+  </script>
+</body>
+</html>
